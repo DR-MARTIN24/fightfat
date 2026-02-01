@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夫妻健身 · 定制计划</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['微软雅黑', 'Microsoft YaHei', 'Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#fff5f2', 100: '#ffe4dc', 400: '#ff8c6b', 500: '#FF6B35', 600: '#e55a2b' },
+                        surface: { 800: '#1c1c1e', 700: '#2c2c2e', 600: '#3a3a3c' },
+                        bg: { app: '#0c0c0e', card: '#161618' }
+                    },
+                    borderRadius: { '2.5xl': '1.25rem', '3xl': '1.5rem' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: '微软雅黑', 'Microsoft YaHei', Inter, sans-serif; background: #0c0c0e; color: #f5f5f7; -webkit-font-smoothing: antialiased; }
+        .nav-item.active { color: #FF6B35; }
+        .nav-item.active svg { stroke: #FF6B35; }
+        .card-app { background: linear-gradient(145deg, #1a1a1d 0%, #141416 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 1.25rem; }
+        .card-glow { box-shadow: 0 0 40px rgba(255,107,53,0.08), 0 8px 32px rgba(0,0,0,0.4); }
+        .ring-orange { box-shadow: 0 0 0 2px rgba(255,107,53,0.4), 0 0 24px rgba(255,107,53,0.15); }
+        .ring-green { box-shadow: 0 0 0 2px rgba(52,199,89,0.4); }
+        .ring-blue { box-shadow: 0 0 0 2px rgba(10,132,255,0.4); }
+        .gradient-brand { background: linear-gradient(135deg, #FF6B35 0%, #e55a2b 50%, #c94a1f 100%); }
+        .gradient-mesh { background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255,107,53,0.15), transparent), radial-gradient(ellipse 60% 40% at 100% 50%, rgba(10,132,255,0.08), transparent); }
+        .data-badge { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 0.75rem; padding: 0.5rem 0.75rem; font-variant-numeric: tabular-nums; }
+        .exercise-row { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 0.875rem; }
+        #app-views .view { display: none; }
+        #app-views .view.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 20px rgba(255,107,53,0.2); } 50% { box-shadow: 0 0 32px rgba(255,107,53,0.35); } }
+        .btn-confirm { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); box-shadow: 0 4px 20px rgba(34,197,94,0.35); }
+        .btn-confirm:hover { box-shadow: 0 6px 28px rgba(34,197,94,0.45); }
+        .scroll-hide::-webkit-scrollbar { width: 0; height: 0; }
+        input, select, textarea { background: #2c2c2e; border: 1px solid rgba(255,255,255,0.1); border-radius: 0.75rem; color: #f5f5f7; }
+        input::placeholder, textarea::placeholder { color: #6e6e73; }
+        .unit { color: rgba(255,255,255,0.5); font-size: 0.75rem; font-weight: 500; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- 登录页 -->
+    <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center px-6 gradient-mesh relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-brand-500/5 via-transparent to-blue-500/5"></div>
+        <div class="w-full max-w-sm relative z-10">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-brand-500/30 to-brand-600/20 border border-brand-500/30 mb-6 shadow-lg shadow-brand-500/10">
+                    <svg class="w-10 h-10 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight">夫妻健身</h1>
+                <p class="text-surface-600 text-sm mt-2">定制计划 · 仅限家人使用</p>
+            </div>
+            <div class="card-app card-glow p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-surface-600 mb-2">账号</label>
+                    <input type="text" id="login-email" placeholder="邮箱或账号" class="w-full px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-surface-600 mb-2">密码</label>
+                    <input type="password" id="login-password" placeholder="密码" class="w-full px-4 py-3 text-sm">
+                </div>
+                <button id="btn-login" class="w-full py-3.5 rounded-xl gradient-brand text-white font-semibold text-sm hover:opacity-95 transition-opacity shadow-lg shadow-brand-500/20">登录</button>
+            </div>
+            <p class="text-center text-surface-600 text-xs mt-6">v0.1 预览 · 登录即进入（演示用）</p>
+        </div>
+    </div>
+
+    <!-- 主应用（登录后显示） -->
+    <div id="main-app" class="min-h-screen hidden">
+        <header class="sticky top-0 z-20 bg-bg-app/90 backdrop-blur-xl border-b border-white/5">
+            <div class="flex items-center justify-between h-14 px-4 max-w-4xl mx-auto">
+                <h1 class="text-lg font-semibold" id="header-title">首页</h1>
+                <div class="flex items-center gap-2">
+                    <span id="view-mode-label" class="text-xs text-surface-600">个人</span>
+                    <button id="toggle-mode" class="w-9 h-9 rounded-xl bg-surface-800 flex items-center justify-center text-surface-600 hover:text-brand-500 transition-colors" title="切换个人/家庭">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </button>
+                </div>
+            </div>
+            <!-- 桌面端导航 -->
+            <div class="hidden md:flex items-center gap-1 px-4 pb-2 max-w-4xl mx-auto overflow-x-auto scroll-hide">
+                <button class="nav-item desktop-nav px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap active" data-view="home">首页</button>
+                <button class="desktop-nav px-3 py-2 rounded-lg text-sm font-medium text-surface-600 hover:text-white whitespace-nowrap" data-view="plan">计划</button>
+                <button class="desktop-nav px-3 py-2 rounded-lg text-sm font-medium text-surface-600 hover:text-white whitespace-nowrap" data-view="data">数据</button>
+                <button class="desktop-nav px-3 py-2 rounded-lg text-sm font-medium text-surface-600 hover:text-white whitespace-nowrap" data-view="meal">餐饮</button>
+                <button class="desktop-nav px-3 py-2 rounded-lg text-sm font-medium text-surface-600 hover:text-white whitespace-nowrap" data-view="extra">运动</button>
+                <button class="desktop-nav px-3 py-2 rounded-lg text-sm font-medium text-surface-600 hover:text-white whitespace-nowrap" data-view="shopping">采购</button>
+                <button class="desktop-nav px-3 py-2 rounded-lg text-sm font-medium text-surface-600 hover:text-white whitespace-nowrap" data-view="recipe">制作</button>
+                <button class="desktop-nav px-3 py-2 rounded-lg text-sm font-medium text-surface-600 hover:text-white whitespace-nowrap" data-view="progress">进度</button>
+                <button class="desktop-nav px-3 py-2 rounded-lg text-sm font-medium text-surface-600 hover:text-white whitespace-nowrap" data-view="settings">设置</button>
+            </div>
+        </header>
+
+        <main class="pb-24 md:pb-8 max-w-4xl mx-auto px-4 gradient-mesh min-h-[70vh]">
+            <div id="app-views">
+                <!-- 首页 -->
+                <div id="view-home" class="view active pt-6 space-y-6 gradient-mesh min-h-[60vh]">
+                    <div class="card-app card-glow p-6 ring-orange rounded-2.5xl animate-pulse-glow" style="animation: pulse-glow 3s ease-in-out infinite;">
+                        <p class="text-xs font-semibold text-brand-500 uppercase tracking-widest mb-2">今日训练</p>
+                        <h2 class="text-2xl font-bold mb-2">第 <span id="home-day-num">1</span> 天 · 推（胸/肩/三头）</h2>
+                        <p class="text-surface-600 text-sm mb-4">杠铃卧推 60 kg · 哑铃推举 20 kg · 三头下压 25 kg</p>
+                        <a href="#" onclick="showView('plan'); return false;" class="inline-flex items-center gap-2 text-brand-500 font-semibold text-sm hover:text-brand-400 transition-colors">查看完整计划与重量 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="card-app data-badge p-5 text-center rounded-2xl border border-white/5">
+                            <p class="text-2xl font-bold text-brand-500 tabular-nums"><span id="home-done-count">0</span></p>
+                            <p class="text-xs text-surface-600 mt-1">本周完成 <span class="unit">(次)</span></p>
+                        </div>
+                        <div class="card-app data-badge p-5 text-center rounded-2xl border border-white/5">
+                            <p class="text-2xl font-bold text-green-500 tabular-nums">2380</p>
+                            <p class="text-xs text-surface-600 mt-1">日热量 <span class="unit">(kcal)</span></p>
+                        </div>
+                        <div class="card-app data-badge p-5 text-center rounded-2xl border border-white/5">
+                            <p class="text-2xl font-bold text-blue-500 tabular-nums">103.3</p>
+                            <p class="text-xs text-surface-600 mt-1">体重 <span class="unit">(kg)</span></p>
+                        </div>
+                    </div>
+                    <div class="card-app p-6 rounded-2.5xl border-l-4 border-brand-500/60">
+                        <h3 class="font-semibold mb-3 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-brand-500"></span> 本周建议</h3>
+                        <p class="text-sm text-surface-600 leading-relaxed">根据上周数据，本周保持当前热量与训练量；先生注意膝盖与颈椎，计划已自动避开深蹲、颈后推举等高危动作。</p>
+                    </div>
+                </div>
+
+                <!-- 计划 -->
+                <div id="view-plan" class="view pt-6 space-y-6">
+                    <div class="flex rounded-xl bg-surface-800 p-1">
+                        <button class="plan-tab flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors bg-brand-500 text-white" data-tab="husband">先生</button>
+                        <button class="plan-tab flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors text-surface-600 hover:text-white" data-tab="wife">女士</button>
+                    </div>
+                    <!-- 先生计划 -->
+                    <div id="plan-husband" class="plan-content space-y-6">
+                        <div class="card-app card-glow p-6 rounded-2.5xl">
+                            <h3 class="font-bold text-lg mb-4">先生 · 力量与减重</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                                <div class="data-badge"><span class="text-surface-600 block text-xs mb-0.5">当前体重</span><p class="font-bold tabular-nums">103.3 <span class="unit">kg</span></p></div>
+                                <div class="data-badge"><span class="text-surface-600 block text-xs mb-0.5">目标体重</span><p class="font-bold text-brand-500 tabular-nums">90 <span class="unit">kg</span></p></div>
+                                <div class="data-badge"><span class="text-surface-600 block text-xs mb-0.5">日热量</span><p class="font-bold tabular-nums">2380 <span class="unit">kcal</span></p></div>
+                                <div class="data-badge"><span class="text-surface-600 block text-xs mb-0.5">蛋白质</span><p class="font-bold tabular-nums">180 <span class="unit">g</span></p></div>
+                            </div>
+                        </div>
+                        <div id="husband-day-container"></div>
+                        <div id="husband-all-done" class="card-app p-8 rounded-2.5xl text-center border-2 border-green-500/30 hidden">
+                            <p class="text-4xl mb-2">🎉</p>
+                            <h3 class="font-bold text-lg text-green-500 mb-2">本周计划已完成</h3>
+                            <p class="text-sm text-surface-600">先生本周所有训练日已完成，继续保持！</p>
+                        </div>
+                        <div class="card-app p-6 rounded-2.5xl" id="husband-meals-block">
+                            <h4 class="font-semibold mb-3 flex items-center gap-2"><span class="w-1 h-4 rounded bg-brand-500"></span> 每日餐食（克重）</h4>
+                            <ul class="text-sm text-surface-600 space-y-3" id="husband-meals-list"></ul>
+                        </div>
+                    </div>
+                    <!-- 女士计划 -->
+                    <div id="plan-wife" class="plan-content hidden space-y-6">
+                        <div class="card-app card-glow p-6 rounded-2.5xl">
+                            <h3 class="font-bold text-lg mb-4">女士 · 塑形与耐力</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                                <div class="data-badge"><span class="text-surface-600 block text-xs mb-0.5">当前体重</span><p class="font-bold tabular-nums">65 <span class="unit">kg</span></p></div>
+                                <div class="data-badge"><span class="text-surface-600 block text-xs mb-0.5">游泳目标</span><p class="font-bold text-blue-500 tabular-nums">1000 <span class="unit">m</span></p></div>
+                                <div class="data-badge"><span class="text-surface-600 block text-xs mb-0.5">日热量</span><p class="font-bold tabular-nums">1720 <span class="unit">kcal</span></p></div>
+                                <div class="data-badge"><span class="text-surface-600 block text-xs mb-0.5">蛋白质</span><p class="font-bold tabular-nums">117 <span class="unit">g</span></p></div>
+                            </div>
+                        </div>
+                        <div id="wife-day-container"></div>
+                        <div id="wife-all-done" class="card-app p-8 rounded-2.5xl text-center border-2 border-green-500/30 hidden">
+                            <p class="text-4xl mb-2">🎉</p>
+                            <h3 class="font-bold text-lg text-green-500 mb-2">本周计划已完成</h3>
+                            <p class="text-sm text-surface-600">女士本周所有训练日已完成，继续保持！</p>
+                        </div>
+                        <div class="card-app p-6 rounded-2.5xl" id="wife-meals-block">
+                            <h4 class="font-semibold mb-3 flex items-center gap-2"><span class="w-1 h-4 rounded bg-blue-500"></span> 每日餐食（克重）</h4>
+                            <ul class="text-sm text-surface-600 space-y-3" id="wife-meals-list"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据导入 -->
+                <div id="view-data" class="view pt-6 space-y-6">
+                    <div class="card-app p-6 rounded-2.5xl">
+                        <h3 class="font-bold mb-2">先生 · 数据来源任选其一</h3>
+                        <p class="text-sm text-surface-600 mb-4">可使用佳明 Garmin 935 导出 CSV/TCX，或使用 iPhone「健康」导出 ZIP，任选其一上传即可。</p>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-xs font-medium text-surface-600 mb-2">佳明 Garmin 935</p>
+                                <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-surface-600 rounded-xl cursor-pointer hover:border-brand-500/50 transition-colors">
+                                    <span class="text-sm text-surface-600">CSV/TCX</span>
+                                    <input type="file" accept=".csv,.tcx" class="hidden">
+                                </label>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-surface-600 mb-2">苹果健康 Apple Health</p>
+                                <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-surface-600 rounded-xl cursor-pointer hover:border-brand-500/50 transition-colors">
+                                    <span class="text-sm text-surface-600">ZIP</span>
+                                    <input type="file" accept=".zip" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-app p-6 rounded-2.5xl">
+                        <h3 class="font-bold mb-2">女士 · 苹果健康 Apple Watch</h3>
+                        <p class="text-sm text-surface-600 mb-4">在 iPhone「健康」→ 导出所有健康数据得到 ZIP，上传即可一键导入。</p>
+                        <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-surface-600 rounded-xl cursor-pointer hover:border-brand-500/50 transition-colors">
+                            <svg class="w-10 h-10 text-surface-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                            <span class="text-sm text-surface-600">点击或拖拽上传 ZIP</span>
+                            <input type="file" accept=".zip" class="hidden">
+                        </label>
+                    </div>
+                    <div class="card-app p-6 rounded-2.5xl text-center text-surface-600 text-sm">
+                        <p>上传后数据将参与「上周数据」，用于每周计划更新与推荐。</p>
+                    </div>
+                </div>
+
+                <!-- 特殊餐饮 -->
+                <div id="view-meal" class="view pt-6 space-y-6">
+                    <div class="card-app p-6 rounded-2.5xl">
+                        <h3 class="font-bold mb-4">记录未按计划的餐饮</h3>
+                        <div class="space-y-3">
+                            <input type="date" class="w-full px-4 py-3 text-sm" id="meal-date">
+                            <select class="w-full px-4 py-3 text-sm" id="meal-type">
+                                <option value="breakfast">早餐</option>
+                                <option value="lunch">午餐</option>
+                                <option value="dinner">晚餐</option>
+                                <option value="snack">加餐</option>
+                            </select>
+                            <input type="number" class="w-full px-4 py-3 text-sm" id="meal-kcal" placeholder="估算热量（千卡）">
+                            <input type="text" class="w-full px-4 py-3 text-sm" id="meal-note" placeholder="备注（如：公司聚餐）">
+                            <button class="w-full py-3 rounded-xl bg-brand-500 text-white font-semibold text-sm hover:bg-brand-600 transition-colors">添加记录</button>
+                        </div>
+                    </div>
+                    <div class="card-app p-6 rounded-2.5xl">
+                        <h3 class="font-bold mb-4">本周特殊餐饮统计</h3>
+                        <p class="text-sm text-surface-600">暂无记录。偶发未按计划就餐时在此记录，便于每周热量对比。</p>
+                    </div>
+                </div>
+
+                <!-- 额外运动 -->
+                <div id="view-extra" class="view pt-6 space-y-6">
+                    <div class="card-app p-6 rounded-2.5xl">
+                        <h3 class="font-bold mb-4">记录额外运动</h3>
+                        <div class="space-y-3">
+                            <input type="date" class="w-full px-4 py-3 text-sm" id="extra-date">
+                            <select class="w-full px-4 py-3 text-sm" id="extra-sport">
+                                <option value="badminton">羽毛球</option>
+                                <option value="tabletennis">乒乓球</option>
+                                <option value="basketball">篮球</option>
+                                <option value="running">跑步</option>
+                                <option value="cycling">骑行</option>
+                                <option value="swimming">游泳</option>
+                                <option value="hiking">爬山</option>
+                                <option value="other">其他</option>
+                            </select>
+                            <input type="number" class="w-full px-4 py-3 text-sm" id="extra-duration" placeholder="时长（分钟）">
+                            <button class="w-full py-3 rounded-xl bg-brand-500 text-white font-semibold text-sm hover:bg-brand-600 transition-colors">添加记录</button>
+                        </div>
+                    </div>
+                    <div class="card-app p-6 rounded-2.5xl">
+                        <h3 class="font-bold mb-4">本周额外运动</h3>
+                        <p class="text-sm text-surface-600">暂无记录。如羽毛球、乒乓球等计划外运动可在此记录。</p>
+                    </div>
+                </div>
+
+                <!-- 采购清单 -->
+                <div id="view-shopping" class="view pt-6 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold">家庭采购清单</h2>
+                        <span class="text-xs text-surface-600">数量与单位供参考</span>
+                    </div>
+                    <div class="card-app card-glow overflow-hidden rounded-2.5xl">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-white/10 bg-white/5">
+                                        <th class="text-left py-3 px-4 font-semibold text-surface-600 w-10">已购</th>
+                                        <th class="text-left py-3 px-4 font-semibold">名称</th>
+                                        <th class="text-right py-3 px-4 font-semibold text-surface-600">数量</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-surface-600">单位</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-surface-600 hidden sm:table-cell">备注</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="shopping-tbody">
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="1"></td><td class="py-3 px-4 font-medium">鸡胸肉</td><td class="py-3 px-4 text-right tabular-nums">500</td><td class="py-3 px-4 text-surface-600">g</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">约 2 块</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="2"></td><td class="py-3 px-4 font-medium">三文鱼</td><td class="py-3 px-4 text-right tabular-nums">300</td><td class="py-3 px-4 text-surface-600">g</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">2 餐份</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="3"></td><td class="py-3 px-4 font-medium">鳕鱼</td><td class="py-3 px-4 text-right tabular-nums">400</td><td class="py-3 px-4 text-surface-600">g</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">—</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="4"></td><td class="py-3 px-4 font-medium">瘦牛肉</td><td class="py-3 px-4 text-right tabular-nums">400</td><td class="py-3 px-4 text-surface-600">g</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">—</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="5"></td><td class="py-3 px-4 font-medium">希腊酸奶</td><td class="py-3 px-4 text-right tabular-nums">2</td><td class="py-3 px-4 text-surface-600">盒</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">无糖</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="6"></td><td class="py-3 px-4 font-medium">燕麦</td><td class="py-3 px-4 text-right tabular-nums">1</td><td class="py-3 px-4 text-surface-600">袋</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">即食/传统均可</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="7"></td><td class="py-3 px-4 font-medium">糙米</td><td class="py-3 px-4 text-right tabular-nums">1</td><td class="py-3 px-4 text-surface-600">袋</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">—</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="8"></td><td class="py-3 px-4 font-medium">藜麦</td><td class="py-3 px-4 text-right tabular-nums">1</td><td class="py-3 px-4 text-surface-600">袋</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">—</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="9"></td><td class="py-3 px-4 font-medium">红薯</td><td class="py-3 px-4 text-right tabular-nums">4</td><td class="py-3 px-4 text-surface-600">个</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">中等大小</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="10"></td><td class="py-3 px-4 font-medium">西兰花</td><td class="py-3 px-4 text-right tabular-nums">2</td><td class="py-3 px-4 text-surface-600">颗</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">—</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="11"></td><td class="py-3 px-4 font-medium">菠菜</td><td class="py-3 px-4 text-right tabular-nums">2</td><td class="py-3 px-4 text-surface-600">把</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">—</td></tr>
+                                    <tr class="border-b border-white/5 hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="12"></td><td class="py-3 px-4 font-medium">芦笋</td><td class="py-3 px-4 text-right tabular-nums">1</td><td class="py-3 px-4 text-surface-600">把</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">—</td></tr>
+                                    <tr class="hover:bg-white/[0.03]"><td class="py-3 px-4"><input type="checkbox" class="rounded shopping-check" data-id="13"></td><td class="py-3 px-4 font-medium">甜椒</td><td class="py-3 px-4 text-right tabular-nums">4</td><td class="py-3 px-4 text-surface-600">个</td><td class="py-3 px-4 text-surface-600 hidden sm:table-cell">多色</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 每日餐食制作计划（与采购清单一致，含食谱） -->
+                <div id="view-recipe" class="view pt-6 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold">每日餐食制作计划</h2>
+                        <span class="text-xs text-surface-600">与采购清单一致 · 含克重与做法</span>
+                    </div>
+                    <p class="text-sm text-surface-600">按周分配食材克重，每餐附简单做法，便于执行。</p>
+                    <div id="recipe-plan-container"></div>
+                </div>
+
+                <!-- 进度记录 -->
+                <div id="view-progress" class="view pt-6 space-y-6">
+                    <div class="card-app p-6 rounded-2.5xl">
+                        <h3 class="font-bold mb-4">本周体重</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-surface-600 mb-1">先生（公斤）</label>
+                                <input type="number" step="0.1" class="w-full px-4 py-3 text-sm" placeholder="103.3">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-surface-600 mb-1">女士（公斤）</label>
+                                <input type="number" step="0.1" class="w-full px-4 py-3 text-sm" placeholder="65">
+                            </div>
+                        </div>
+                        <button class="w-full mt-4 py-3 rounded-xl bg-brand-500 text-white font-semibold text-sm hover:bg-brand-600 transition-colors">保存本周体重</button>
+                    </div>
+                    <div class="card-app p-6 rounded-2.5xl">
+                        <h3 class="font-bold mb-4">本周训练完成</h3>
+                        <p class="text-sm text-surface-600 mb-4">勾选已完成的训练日。</p>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 py-2"><input type="checkbox" class="rounded"> 先生 Day1 推</label>
+                            <label class="flex items-center gap-3 py-2"><input type="checkbox" class="rounded"> 先生 Day3 腿与核心</label>
+                            <label class="flex items-center gap-3 py-2"><input type="checkbox" class="rounded"> 女士 Day1 推</label>
+                            <label class="flex items-center gap-3 py-2"><input type="checkbox" class="rounded"> 女士 水上训练</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 设置 -->
+                <div id="view-settings" class="view pt-6 space-y-6">
+                    <div class="card-app p-6 rounded-2.5xl space-y-4">
+                        <h3 class="font-bold">编辑两人状态</h3>
+                        <p class="text-sm text-surface-600">修改身高、体重、目标、禁忌等，提交后可选「重新生成计划」。</p>
+                        <button class="w-full py-3 rounded-xl border border-surface-600 text-sm font-medium hover:bg-surface-800 transition-colors">去编辑</button>
+                    </div>
+                    <div class="card-app p-6 rounded-2.5xl space-y-4">
+                        <h3 class="font-bold">根据上周数据更新本周计划</h3>
+                        <p class="text-sm text-surface-600">导入手表数据并填写进度后，可一键根据上周数据更新本周训练与饮食建议。</p>
+                        <button class="w-full py-3 rounded-xl bg-brand-500 text-white font-semibold text-sm hover:bg-brand-600 transition-colors">更新本周计划</button>
+                    </div>
+                    <p class="text-center text-surface-600 text-xs">夫妻健身 v0.1 · 仅供预览</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-bg-app/95 backdrop-blur-xl border-t border-white/5 safe-area-pb md:hidden">
+            <div class="flex justify-around items-center h-16 max-w-4xl mx-auto">
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs" data-view="home" title="首页">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>首页</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs text-surface-600" data-view="plan" title="计划">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    <span>计划</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs text-surface-600" data-view="data" title="数据">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span>数据</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs text-surface-600" data-view="meal" title="餐饮">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span>餐饮</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs text-surface-600" data-view="extra" title="运动">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <span>运动</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs text-surface-600" data-view="shopping" title="采购">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-1.707.184-1.707-.707V5m14 0v2a2 2 0 01-2 2h-2m-4 4h6a2 2 0 002-2v-2a2 2 0 00-2-2h-6a2 2 0 00-2 2v2a2 2 0 002 2z"/></svg>
+                    <span>采购</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs text-surface-600" data-view="recipe" title="制作">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span>制作</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs text-surface-600" data-view="progress" title="进度">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span>进度</span>
+                </button>
+                <button class="nav-item flex flex-col items-center justify-center flex-1 py-2 text-xs text-surface-600" data-view="settings" title="设置">
+                    <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 2.902.826 2.039 2.039a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 2.902-2.039 2.039a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-2.902-.826-2.039-2.039a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-2.902 2.039-2.039.947.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>设置</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        const titles = { home: '首页', plan: '计划', data: '数据导入', meal: '特殊餐饮', extra: '额外运动', shopping: '采购清单', recipe: '制作计划', progress: '进度记录', settings: '设置' };
+
+        var MEALS_HUSBAND = {
+            breakfast: { items: [{ name: '燕麦', g: 80 }, { name: '乳清蛋白粉', g: 30 }, { name: '混合浆果', g: 100 }], kcal: 650 },
+            lunch: { items: [{ name: '鸡胸肉', g: 150 }, { name: '糙米(熟)', g: 200 }, { name: '西兰花', g: 150 }, { name: '甜椒', g: 50 }], kcal: 900 },
+            dinner: { items: [{ name: '三文鱼', g: 180 }, { name: '红薯', g: 200 }, { name: '芦笋', g: 120 }], kcal: 800 }
+        };
+        var MEALS_WIFE = {
+            breakfast: { items: [{ name: '希腊酸奶', g: 150 }, { name: '香蕉', g: 120 }], kcal: 450 },
+            lunch: { items: [{ name: '鸡胸肉', g: 100 }, { name: '藜麦(熟)', g: 120 }, { name: '菠菜', g: 80 }, { name: '黄瓜', g: 60 }], kcal: 600 },
+            dinner: { items: [{ name: '瘦牛肉', g: 120 }, { name: '糙米(熟)', g: 100 }, { name: '西兰花', g: 100 }], kcal: 500 }
+        };
+
+        var RECIPE_WEEK = [
+            { day: '周一', breakfast: { items: [{ name: '燕麦', g: 80 }, { name: '乳清蛋白粉', g: 30 }, { name: '混合浆果', g: 100 }], kcal: 650, recipe: '1. 燕麦加水或牛奶煮软。\n2. 离火后拌入乳清蛋白粉搅匀。\n3. 撒上浆果即可。' }, lunch: { items: [{ name: '鸡胸肉', g: 150 }, { name: '糙米', g: 200 }, { name: '西兰花', g: 150 }, { name: '甜椒', g: 50 }], kcal: 900, recipe: '1. 鸡胸肉煎或蒸熟，切块。\n2. 糙米煮熟。\n3. 西兰花、甜椒焯水或快炒。\n4. 装盘搭配食用。' }, dinner: { items: [{ name: '三文鱼', g: 180 }, { name: '红薯', g: 200 }, { name: '芦笋', g: 120 }], kcal: 800, recipe: '1. 三文鱼煎或烤至表面金黄。\n2. 红薯蒸或烤熟。\n3. 芦笋焯水或煎熟，撒黑胡椒。\n4. 装盘即可。' } },
+            { day: '周二', breakfast: { items: [{ name: '希腊酸奶', g: 150 }, { name: '香蕉', g: 120 }], kcal: 450, recipe: '1. 希腊酸奶倒入碗中。\n2. 香蕉切片铺在酸奶上，可加少许燕麦。' }, lunch: { items: [{ name: '鸡胸肉', g: 100 }, { name: '藜麦', g: 120 }, { name: '菠菜', g: 80 }, { name: '黄瓜', g: 60 }], kcal: 600, recipe: '1. 鸡胸肉煮熟撕丝。\n2. 藜麦煮熟沥水。\n3. 菠菜焯水，黄瓜切丁。\n4. 混合成沙拉，可加少许橄榄油与柠檬汁。' }, dinner: { items: [{ name: '瘦牛肉', g: 120 }, { name: '糙米', g: 100 }, { name: '西兰花', g: 100 }], kcal: 500, recipe: '1. 瘦牛肉切丝或片，炒熟。\n2. 糙米煮熟。\n3. 西兰花焯水或清炒。\n4. 装盘搭配。' } },
+            { day: '周三', breakfast: { items: [{ name: '燕麦', g: 80 }, { name: '乳清蛋白粉', g: 30 }, { name: '混合浆果', g: 100 }], kcal: 650, recipe: '同周一早餐。' }, lunch: { items: [{ name: '鳕鱼', g: 150 }, { name: '糙米', g: 180 }, { name: '芦笋', g: 100 }, { name: '菠菜', g: 50 }], kcal: 700, recipe: '1. 鳕鱼蒸或煎熟。\n2. 糙米煮熟。\n3. 芦笋、菠菜焯水或清炒。\n4. 装盘。' }, dinner: { items: [{ name: '鸡胸肉', g: 140 }, { name: '红薯', g: 180 }, { name: '甜椒', g: 80 }], kcal: 750, recipe: '1. 鸡胸肉煎或烤熟。\n2. 红薯蒸熟。\n3. 甜椒切块快炒。\n4. 装盘。' } },
+            { day: '周四', breakfast: { items: [{ name: '希腊酸奶', g: 150 }, { name: '香蕉', g: 120 }], kcal: 450, recipe: '同周二早餐。' }, lunch: { items: [{ name: '鸡胸肉', g: 150 }, { name: '藜麦', g: 120 }, { name: '西兰花', g: 120 }, { name: '黄瓜', g: 60 }], kcal: 620, recipe: '1. 鸡胸肉煮熟切块。\n2. 藜麦煮熟。\n3. 西兰花焯水，黄瓜切丁。\n4. 混合装盘。' }, dinner: { items: [{ name: '三文鱼', g: 160 }, { name: '糙米', g: 150 }, { name: '芦笋', g: 100 }], kcal: 720, recipe: '1. 三文鱼煎熟。\n2. 糙米煮熟。\n3. 芦笋煎或焯水。\n4. 装盘。' } },
+            { day: '周五', breakfast: { items: [{ name: '燕麦', g: 80 }, { name: '乳清蛋白粉', g: 30 }, { name: '混合浆果', g: 100 }], kcal: 650, recipe: '同周一早餐。' }, lunch: { items: [{ name: '瘦牛肉', g: 130 }, { name: '糙米', g: 200 }, { name: '西兰花', g: 150 }, { name: '甜椒', g: 50 }], kcal: 880, recipe: '1. 瘦牛肉炒熟。\n2. 糙米煮熟。\n3. 西兰花、甜椒快炒。\n4. 装盘。' }, dinner: { items: [{ name: '鳕鱼', g: 180 }, { name: '红薯', g: 180 }, { name: '菠菜', g: 80 }], kcal: 680, recipe: '1. 鳕鱼蒸或煎。\n2. 红薯蒸熟。\n3. 菠菜清炒或焯水。\n4. 装盘。' } },
+            { day: '周六', breakfast: { items: [{ name: '希腊酸奶', g: 150 }, { name: '香蕉', g: 120 }], kcal: 450, recipe: '同周二早餐。' }, lunch: { items: [{ name: '鸡胸肉', g: 150 }, { name: '藜麦', g: 130 }, { name: '芦笋', g: 100 }, { name: '黄瓜', g: 60 }], kcal: 640, recipe: '1. 鸡胸肉煎熟切块。\n2. 藜麦煮熟。\n3. 芦笋煎熟，黄瓜切丁。\n4. 装盘。' }, dinner: { items: [{ name: '三文鱼', g: 170 }, { name: '糙米', g: 160 }, { name: '西兰花', g: 120 }], kcal: 760, recipe: '1. 三文鱼煎或烤。\n2. 糙米煮熟。\n3. 西兰花焯水。\n4. 装盘。' } },
+            { day: '周日', breakfast: { items: [{ name: '燕麦', g: 80 }, { name: '乳清蛋白粉', g: 30 }, { name: '混合浆果', g: 100 }], kcal: 650, recipe: '同周一早餐。' }, lunch: { items: [{ name: '瘦牛肉', g: 120 }, { name: '糙米', g: 180 }, { name: '菠菜', g: 80 }, { name: '甜椒', g: 60 }], kcal: 720, recipe: '1. 瘦牛肉炒熟。\n2. 糙米煮熟。\n3. 菠菜、甜椒快炒。\n4. 装盘。' }, dinner: { items: [{ name: '鸡胸肉', g: 140 }, { name: '红薯', g: 200 }, { name: '芦笋', g: 100 }], kcal: 710, recipe: '1. 鸡胸肉煎或烤。\n2. 红薯蒸熟。\n3. 芦笋煎熟。\n4. 装盘。' } }
+        ];
+
+        const PLAN_HUSBAND = [
+            { day: 1, title: '推（胸/肩/三头）', exercises: [
+                { name: '杠铃卧推', weight: 60, unit: 'kg', sets: 4, reps: '6-8', rest: '90秒' },
+                { name: '哑铃推举', weight: 20, unit: 'kg', sets: 3, reps: '8-10', rest: '60秒' },
+                { name: '三头下压', weight: 25, unit: 'kg', sets: 3, reps: '10-12', rest: '45秒' }
+            ]},
+            { day: 2, title: '拉（背/二头）', exercises: [
+                { name: '杠铃划船', weight: 50, unit: 'kg', sets: 4, reps: '6-8', rest: '90秒' },
+                { name: '引体向上/高位下拉', weight: 0, unit: '—', sets: 3, reps: '8-10', rest: '60秒' },
+                { name: '哑铃弯举', weight: 12, unit: 'kg', sets: 3, reps: '10-12', rest: '45秒' }
+            ]},
+            { day: 3, title: '腿与核心（已避开膝盖高压）', exercises: [
+                { name: '靠墙静蹲', weight: 0, unit: '—', sets: 3, reps: '30秒', rest: '60秒' },
+                { name: '腿弯举（坐姿）', weight: 25, unit: 'kg', sets: 3, reps: '10-12', rest: '60秒' },
+                { name: '平板支撑', weight: 0, unit: '—', sets: 3, reps: '60秒', rest: '45秒' }
+            ]}
+        ];
+        const PLAN_WIFE = [
+            { day: 1, title: '推（胸/肩/三头）', exercises: [
+                { name: '哑铃卧推', weight: 8, unit: 'kg', sets: 3, reps: '10-12', rest: '60秒' },
+                { name: '侧平举', weight: 4, unit: 'kg', sets: 3, reps: '12-15', rest: '45秒' },
+                { name: '三头伸展', weight: 5, unit: 'kg', sets: 3, reps: '12-15', rest: '45秒' }
+            ]},
+            { day: 2, title: '拉（背/二头）', exercises: [
+                { name: '坐姿划船', weight: 20, unit: 'kg', sets: 3, reps: '10-12', rest: '60秒' },
+                { name: '哑铃弯举', weight: 4, unit: 'kg', sets: 3, reps: '12-15', rest: '45秒' }
+            ]},
+            { day: 3, title: '腿与臀', exercises: [
+                { name: '高脚杯深蹲', weight: 12, unit: 'kg', sets: 3, reps: '10-12', rest: '60秒' },
+                { name: '臀推', weight: 30, unit: 'kg', sets: 3, reps: '15', rest: '60秒' }
+            ]},
+            { day: 4, title: '水上训练', exercises: [
+                { name: '自由泳连续', weight: 0, unit: '—', sets: 1, reps: '850 m', rest: '—' }
+            ]}
+        ];
+
+        const STORAGE_KEY = 'couple_fitness_v01';
+        function getState() {
+            try {
+                const s = localStorage.getItem(STORAGE_KEY);
+                return s ? JSON.parse(s) : { husbandDone: [], wifeDone: [] };
+            } catch (e) { return { husbandDone: [], wifeDone: [] }; }
+        }
+        function setState(o) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(o));
+        }
+
+        function renderPlanDay(role) {
+            const plan = role === 'husband' ? PLAN_HUSBAND : PLAN_WIFE;
+            const state = getState();
+            const done = role === 'husband' ? state.husbandDone : state.wifeDone;
+            const nextIndex = done.length;
+            const container = document.getElementById(role + '-day-container');
+            const allDoneEl = document.getElementById(role + '-all-done');
+            const accent = role === 'husband' ? 'brand' : 'blue';
+            if (!container) return;
+            if (nextIndex >= plan.length) {
+                container.innerHTML = '';
+                if (allDoneEl) allDoneEl.classList.remove('hidden');
+                return;
+            }
+            if (allDoneEl) allDoneEl.classList.add('hidden');
+            const d = plan[nextIndex];
+            let html = '<div class="card-app card-glow p-6 rounded-2.5xl ring-orange">';
+            html += '<h4 class="font-bold text-' + accent + '-400 mb-4 text-xs uppercase tracking-widest">第 ' + d.day + ' 天：' + d.title + '</h4>';
+            html += '<ul class="space-y-3">';
+            d.exercises.forEach(function(ex) {
+                const weightStr = ex.weight > 0 ? ex.weight + ' <span class="unit">' + ex.unit + '</span>' : '—';
+                html += '<li class="exercise-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 py-3 px-4">';
+                html += '<span class="font-medium">' + ex.name + '</span>';
+                html += '<span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums">';
+                html += '<span class="text-' + accent + '-400 font-semibold">' + weightStr + ' × ' + ex.sets + ' 组 × ' + ex.reps + ' 次</span>';
+                if (ex.rest && ex.rest !== '—') html += '<span class="text-surface-600 text-xs">组间 ' + ex.rest + '</span>';
+                html += '</span></li>';
+            });
+            html += '</ul>';
+            html += '<button type="button" class="mt-6 w-full py-4 rounded-xl btn-confirm text-white font-bold text-sm transition-all plan-confirm" data-role="' + role + '">✓ 本日完成确认</button>';
+            html += '</div>';
+            container.innerHTML = html;
+            container.querySelectorAll('.plan-confirm').forEach(function(btn) {
+                btn.addEventListener('click', function() { confirmDay(this.getAttribute('data-role')); });
+            });
+        }
+
+        function confirmDay(role) {
+            const state = getState();
+            if (role === 'husband') state.husbandDone.push(1);
+            else state.wifeDone.push(1);
+            setState(state);
+            renderPlanDay(role);
+            updateHomeSummary();
+        }
+
+        function renderMeals(role) {
+            var meals = role === 'husband' ? MEALS_HUSBAND : MEALS_WIFE;
+            var listId = role === 'husband' ? 'husband-meals-list' : 'wife-meals-list';
+            var list = document.getElementById(listId);
+            if (!list) return;
+            var html = '';
+            ['breakfast', 'lunch', 'dinner'].forEach(function(key) {
+                var meal = meals[key];
+                var label = key === 'breakfast' ? '早餐' : key === 'lunch' ? '午餐' : '晚餐';
+                var parts = meal.items.map(function(i) { return i.name + ' ' + i.g + 'g'; }).join('、');
+                html += '<li class="flex flex-wrap justify-between gap-2 py-2 border-b border-white/5 last:border-0"><span class="font-medium text-white/90">' + label + '</span><span class="tabular-nums">' + parts + ' · ' + meal.kcal + ' <span class="unit">kcal</span></span></li>';
+            });
+            list.innerHTML = html;
+        }
+
+        function renderRecipePlan() {
+            var container = document.getElementById('recipe-plan-container');
+            if (!container) return;
+            var html = '';
+            RECIPE_WEEK.forEach(function(day) {
+                html += '<div class="card-app card-glow p-6 rounded-2.5xl mb-6">';
+                html += '<h3 class="font-bold text-lg mb-4 text-brand-500">' + day.day + '</h3>';
+                ['breakfast', 'lunch', 'dinner'].forEach(function(key) {
+                    var m = day[key];
+                    var label = key === 'breakfast' ? '早餐' : key === 'lunch' ? '午餐' : '晚餐';
+                    html += '<div class="mb-6 last:mb-0">';
+                    html += '<h4 class="font-semibold text-sm text-surface-400 mb-2">' + label + ' · ' + m.kcal + ' kcal</h4>';
+                    html += '<p class="text-sm text-white/90 mb-1">食材（克重）：' + m.items.map(function(i) { return i.name + ' ' + i.g + 'g'; }).join('、') + '</p>';
+                    html += '<div class="text-sm text-brand-500 bg-surface-800/80 rounded-xl p-3 whitespace-pre-line">' + m.recipe.replace(/\n/g, '<br>') + '</div>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            });
+            container.innerHTML = html;
+        }
+
+        function updateHomeSummary() {
+            const state = getState();
+            const total = state.husbandDone.length + state.wifeDone.length;
+            const el = document.getElementById('home-done-count');
+            if (el) el.textContent = total;
+            const nextH = PLAN_HUSBAND[state.husbandDone.length];
+            const nextW = PLAN_WIFE[state.wifeDone.length];
+            let dayNum = 1;
+            if (nextH) dayNum = nextH.day;
+            else if (nextW) dayNum = nextW.day;
+            const dayEl = document.getElementById('home-day-num');
+            if (dayEl) dayEl.textContent = dayNum;
+            const totalDays = PLAN_HUSBAND.length + PLAN_WIFE.length;
+            const homeCard = document.querySelector('#view-home .card-glow');
+            const homeTitle = homeCard ? homeCard.querySelector('h2') : null;
+            const homeSub = homeTitle ? homeTitle.nextElementSibling : null;
+            if (homeTitle && homeSub && total >= totalDays) {
+                homeTitle.textContent = '本周计划已完成';
+                homeSub.textContent = '先生与女士本周训练日均已确认完成，继续保持！';
+            }
+        }
+
+        function showView(id) {
+            document.querySelectorAll('#app-views .view').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('active'); el.classList.add('text-surface-600'); });
+            document.querySelectorAll('.desktop-nav').forEach(el => { el.classList.remove('active', 'text-brand-500'); el.classList.add('text-surface-600'); });
+            const view = document.getElementById('view-' + id);
+            const btn = document.querySelector('.nav-item[data-view="' + id + '"]');
+            const desktopBtn = document.querySelector('.desktop-nav[data-view="' + id + '"]');
+            if (view) view.classList.add('active');
+            if (btn) { btn.classList.add('active'); btn.classList.remove('text-surface-600'); }
+            if (desktopBtn) { desktopBtn.classList.add('active', 'text-brand-500'); desktopBtn.classList.remove('text-surface-600'); }
+            const titleEl = document.getElementById('header-title');
+            if (titleEl) titleEl.textContent = titles[id] || id;
+            if (id === 'plan') {
+                renderPlanDay('husband');
+                renderPlanDay('wife');
+                renderMeals('husband');
+                renderMeals('wife');
+            }
+            if (id === 'recipe') renderRecipePlan();
+            if (id === 'home') updateHomeSummary();
+        }
+
+        document.getElementById('btn-login').addEventListener('click', function() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            updateHomeSummary();
+        });
+
+        document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+            btn.addEventListener('click', function() { showView(this.getAttribute('data-view')); });
+        });
+        document.querySelectorAll('.desktop-nav[data-view]').forEach(btn => {
+            btn.addEventListener('click', function() { showView(this.getAttribute('data-view')); });
+        });
+
+        document.querySelectorAll('.plan-tab').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const t = this.getAttribute('data-tab');
+                document.querySelectorAll('.plan-tab').forEach(b => { b.classList.remove('bg-brand-500', 'text-white'); b.classList.add('text-surface-600'); });
+                this.classList.add('bg-brand-500', 'text-white'); this.classList.remove('text-surface-600');
+                document.getElementById('plan-husband').classList.toggle('hidden', t !== 'husband');
+                document.getElementById('plan-wife').classList.toggle('hidden', t !== 'wife');
+            });
+        });
+
+        let isFamilyMode = false;
+        document.getElementById('toggle-mode').addEventListener('click', function() {
+            isFamilyMode = !isFamilyMode;
+            document.getElementById('view-mode-label').textContent = isFamilyMode ? '家庭' : '个人';
+        });
+
+        updateHomeSummary();
+    </script>
+</body>
+</html>
